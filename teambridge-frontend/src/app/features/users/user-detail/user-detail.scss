@@ -1,0 +1,91 @@
+@use '../../../../styles/variables' as *;
+
+.loading-centered { display: flex; justify-content: center; padding: $spacing-16; }
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: $spacing-6;
+  align-items: start;
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+
+.user-card { overflow: visible; }
+
+.user-card-header {
+  background: $primary;
+  padding: $spacing-8 $spacing-6;
+  text-align: center;
+  color: $white;
+  border-radius: 22px 22px 0 0;
+
+  h2 { font-size: $font-size-xl; font-weight: 600; letter-spacing: -0.02em; margin: $spacing-4 0 $spacing-2; }
+  .user-poste { font-size: $font-size-sm; opacity: 0.85; margin-bottom: $spacing-3; }
+}
+
+.user-avatar-xl {
+  width: 80px; height: 80px; border-radius: $radius-full;
+  background: rgba($white, 0.18); color: $white;
+  font-size: $font-size-3xl; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto; border: 2px solid rgba($white, 0.35);
+}
+
+.user-card-body { padding: $spacing-5; }
+
+.info-item {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: $spacing-3 0; border-bottom: 1px solid rgba($gray-900, 0.06);
+  &:last-child { border-bottom: none; }
+}
+.info-label { font-size: $font-size-xs; font-weight: 600; color: $gray-400; text-transform: uppercase; letter-spacing: 0.05em; }
+.info-value { font-size: $font-size-sm; color: $gray-700; text-align: right; max-width: 60%; word-break: break-word; }
+.link { color: $primary; &:hover { text-decoration: underline; } }
+.bio-section { padding: $spacing-3 0; }
+.bio-text { font-size: $font-size-sm; color: $gray-600; margin-top: $spacing-2; line-height: 1.6; }
+
+.user-card-footer { padding: $spacing-4 $spacing-5; border-top: 1px solid rgba($gray-900, 0.06); }
+
+.tabs {
+  display: flex; border-bottom: 1px solid rgba($gray-900, 0.08); margin-bottom: $spacing-6; gap: $spacing-2;
+  button {
+    padding: $spacing-3 $spacing-5; font-size: $font-size-sm; font-weight: 500; color: $gray-500;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: $transition-fast; cursor: pointer;
+    &.active { color: $primary; border-bottom-color: $primary; font-weight: 600; }
+    &:hover:not(.active) { color: $gray-800; }
+  }
+}
+
+.tab-content { min-height: 200px; }
+
+.empty-tab {
+  text-align: center; padding: $spacing-10; color: $gray-400;
+  .material-icons { font-size: 2.5rem; display: block; margin-bottom: $spacing-3; }
+}
+
+.items-list { display: flex; flex-direction: column; gap: $spacing-3; }
+
+.item-row {
+  display: flex; align-items: center; gap: $spacing-4;
+  padding: $spacing-4; background: $gray-100; border-radius: 16px;
+  border: 1px solid rgba($gray-900, 0.05); transition: $transition-fast; cursor: pointer;
+  &:hover { background: $white; box-shadow: $shadow-sm; }
+  font-size: $font-size-sm;
+}
+
+.item-icon {
+  width: 36px; height: 36px; border-radius: $radius-full;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  .material-icons { font-size: 18px; }
+  &.blue { background: #E2E7F2; color: $primary; }
+  &.green { background: #FCF1D0; color: $primary; }
+}
+
+.competences-list { display: flex; flex-wrap: wrap; gap: $spacing-3; }
+.competence-tag {
+  background: $gray-100; border: 1px solid rgba($gray-900, 0.06); border-radius: 16px; padding: $spacing-3 $spacing-4;
+  display: flex; flex-direction: column; gap: $spacing-1; min-width: 160px; cursor: pointer;
+  strong { font-size: $font-size-sm; color: $gray-900; }
+  .niveau { font-size: $font-size-xs; color: $primary; font-weight: 600; }
+  .cat { font-size: $font-size-xs; }
+}

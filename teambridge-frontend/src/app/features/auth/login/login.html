@@ -1,0 +1,146 @@
+<div class="auth-page">
+  <section class="hero-panel">
+    <div class="hero-wash hero-wash--sage" aria-hidden="true"></div>
+    <div class="hero-wash hero-wash--lime" aria-hidden="true"></div>
+
+    <header class="hero-header">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="34" width="40" height="5" rx="2.5" fill="white" opacity="0.35"/>
+            <rect x="8" y="16" width="7" height="18" rx="2" fill="white" opacity="0.95"/>
+            <rect x="33" y="16" width="7" height="18" rx="2" fill="white" opacity="0.95"/>
+            <path d="M11.5 16 Q24 4 36.5 16" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <line x1="19" y1="11.5" x2="19" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <line x1="24" y1="8.5" x2="24" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <line x1="29" y1="11.5" x2="29" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <rect x="8" y="27" width="32" height="4" rx="2" fill="white" opacity="0.75"/>
+          </svg>
+        </div>
+        <span class="brand-name">TeamBridge</span>
+      </div>
+    </header>
+
+    <app-auth-hero-anim />
+
+    <footer class="hero-copy">
+      <h1 class="hero-title">
+        Gérez vos équipes <span class="hero-accent">avec clarté.</span>
+      </h1>
+      <p class="hero-desc">
+        Projets, tâches Kanban, compétences et événements réunis dans un espace minimal pensé pour l'action.
+      </p>
+    </footer>
+  </section>
+
+  <section class="form-panel">
+    <div class="form-card">
+      <div class="form-brand">
+        <div class="brand-mark brand-mark--sm">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="34" width="40" height="5" rx="2.5" fill="white" opacity="0.35"/>
+            <rect x="8" y="16" width="7" height="18" rx="2" fill="white" opacity="0.95"/>
+            <rect x="33" y="16" width="7" height="18" rx="2" fill="white" opacity="0.95"/>
+            <path d="M11.5 16 Q24 4 36.5 16" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <line x1="19" y1="11.5" x2="19" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <line x1="24" y1="8.5" x2="24" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <line x1="29" y1="11.5" x2="29" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <rect x="8" y="27" width="32" height="4" rx="2" fill="white" opacity="0.75"/>
+          </svg>
+        </div>
+        <span class="brand-name brand-name--sm">TeamBridge</span>
+      </div>
+
+      <div class="form-heading">
+        <h2 class="form-title">Bon retour</h2>
+        <p class="form-sub">Connectez-vous à votre espace de travail</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="auth-form">
+        <div class="field">
+          <label for="email">Adresse email</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            [class.is-err]="email?.invalid && email?.touched"
+            placeholder="nom@organisation.ma"
+            autocomplete="email"
+          />
+          @if (email?.invalid && email?.touched) {
+            <span class="err-msg">
+              @if (email?.errors?.['required']) { L'email est obligatoire }
+              @if (email?.errors?.['email']) { Format invalide }
+            </span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <div class="pw-wrap">
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              [class.is-err]="password?.invalid && password?.touched"
+              placeholder="Votre mot de passe"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="pw-toggle"
+              (click)="showPassword = !showPassword"
+              tabindex="-1"
+              [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+            >
+              @if (!showPassword) {
+                <svg viewBox="0 0 20 20" fill="none"><path d="M1 10s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.5"/></svg>
+              } @else {
+                <svg viewBox="0 0 20 20" fill="none"><path d="M3 3l14 14M8.5 8.6A2.5 2.5 0 0012.4 12.4M6.5 5.5C4.3 6.9 2.5 10 2.5 10s3.2 5.5 7.5 5.5c1.3 0 2.5-.4 3.5-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11.5 4.6C11 4.5 10.5 4.5 10 4.5c-4.3 0-7.5 5.5-7.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              }
+            </button>
+          </div>
+          @if (password?.invalid && password?.touched) {
+            <span class="err-msg">
+              @if (password?.errors?.['required']) { Le mot de passe est obligatoire }
+              @if (password?.errors?.['minlength']) { Minimum 6 caractères }
+            </span>
+          }
+        </div>
+
+        <label class="remember">
+          <input type="checkbox" [(ngModel)]="rememberMe" [ngModelOptions]="{ standalone: true }"/>
+          <span>Se souvenir de moi</span>
+        </label>
+
+        @if (errorMessage) {
+          <div class="error-box">{{ errorMessage }}</div>
+        }
+
+        <button type="submit" class="btn-submit" [disabled]="loading">
+          @if (!loading) { Se connecter }
+          @else {
+            <span class="dots"><i></i><i></i><i></i></span>
+          }
+        </button>
+
+        <div class="divider"><span>ou</span></div>
+
+        <a routerLink="/auth/register" class="btn-alt">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M10 2.5a3.75 3.75 0 1 1 0 7.5 3.75 3.75 0 0 1 0-7.5z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M3.5 17.5a6.5 6.5 0 0 1 13 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="15" y1="7.5" x2="18.5" y2="7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="16.75" y1="5.75" x2="16.75" y2="9.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Créer un compte
+        </a>
+      </form>
+
+      <p class="legal">
+        En vous connectant, vous acceptez nos <a href="#">Conditions d'utilisation</a>
+        et notre <a href="#">Politique de confidentialité</a>.
+      </p>
+    </div>
+  </section>
+</div>

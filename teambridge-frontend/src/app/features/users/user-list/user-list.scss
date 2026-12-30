@@ -1,0 +1,52 @@
+@use '../../../../styles/variables' as *;
+
+.filters {
+  display: flex;
+  gap: $spacing-3;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.role-filter {
+  width: 170px;
+  padding: 0.52rem 1rem;
+  border-radius: $radius-full;
+  background: $white;
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+}
+
+.user-initials {
+  width: 34px;
+  height: 34px;
+  border-radius: $radius-full;
+  background: $primary;
+  color: $white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: $font-size-xs;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.action-buttons {
+  display: flex;
+  gap: $spacing-2;
+  .danger { color: $danger; &:hover { background: rgba($danger, 0.08); } }
+}
+
+.loading-state, .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-16;
+  color: $gray-400;
+  gap: $spacing-4;
+  .material-icons { font-size: 3rem; }
+}

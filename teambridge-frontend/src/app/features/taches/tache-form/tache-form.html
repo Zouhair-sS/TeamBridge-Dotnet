@@ -1,0 +1,120 @@
+<div class="page-header">
+  <div>
+    <h1>{{ isEdit ? 'Modifier la tâche' : 'Nouvelle tâche' }}</h1>
+    <p>{{ isEdit ? 'Mettez à jour les informations.' : 'Créez une nouvelle tâche et assignez-la.' }}</p>
+  </div>
+  <a routerLink="/taches" class="btn btn-ghost">← Retour</a>
+</div>
+
+<div class="form-card card">
+  <div class="card-body">
+
+    @if (error) {
+      <div class="alert alert-danger mb-4" animate.enter="anim-fade-down" animate.leave="anim-fade-out">⚠️ {{ error }}</div>
+    }
+
+    @if (loading) {
+      <div class="loading-centered"><div class="spinner"></div></div>
+    } @else {
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+        <div class="section-title">Informations générales</div>
+
+        <div class="form-group">
+          <label>Titre <span class="required">*</span></label>
+          <input type="text" class="form-control" formControlName="titre"
+                 [class.is-invalid]="titre?.invalid && titre?.touched"
+                 placeholder="Titre de la tâche"/>
+          @if (titre?.invalid && titre?.touched) {
+            <span class="form-error">Minimum 3 caractères requis</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea class="form-control" formControlName="description"
+                    rows="3" placeholder="Description et critères d'acceptation"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Priorité</label>
+            <select class="form-control" formControlName="priorite">
+              <option value="HAUTE">🔴 Haute</option>
+              <option value="MOYENNE">🟡 Moyenne</option>
+              <option value="BASSE">🟢 Basse</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Statut</label>
+            <select class="form-control" formControlName="statut">
+              <option value="A_FAIRE">À faire</option>
+              <option value="EN_COURS">En cours</option>
+              <option value="A_VALIDER">À valider</option>
+              <option value="TERMINEE">Terminée</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date d'échéance</label>
+            <input type="date" class="form-control" formControlName="dateEcheance"/>
+          </div>
+        </div>
+
+        <div class="section-title">Assignation</div>
+        <div class="form-group">
+          <label>Projet <span class="required">*</span></label>
+          <select class="form-control" formControlName="projetId"
+                  [class.is-invalid]="projetId?.invalid && projetId?.touched">
+            <option [value]="null">-- Sélectionner un projet --</option>
+            @for (p of projets; track p.id) {
+              <option [value]="p.id">{{ p.nom }}</option>
+            }
+          </select>
+          @if (projetId?.invalid && projetId?.touched) {
+            <span class="form-error">Le projet est obligatoire</span>
+          }
+        </div>
+        <div class="form-group">
+          <label>Assigner à</label>
+          @if (!form.get('projetId')?.value) {
+            <div class="field-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              Sélectionnez d'abord un projet pour voir ses membres
+            </div>
+          } @else if (membresLoading) {
+            <div class="field-hint">Chargement des membres...</div>
+          } @else {
+            <select class="form-control" formControlName="assigneId">
+              <option [value]="null">-- Non assignée --</option>
+              @for (m of membres; track m.id) {
+                <option [value]="m.id">
+                  {{ m.prenom }} {{ m.nom }}
+                  @if (m.poste) { — {{ m.poste }} }
+                </option>
+              }
+            </select>
+            @if (membres.length === 0) {
+              <span class="form-error">Aucun membre trouvé pour ce projet</span>
+            }
+          }
+        </div>
+
+        <div class="form-actions">
+          <a routerLink="/taches" class="btn btn-ghost">Annuler</a>
+          <button type="submit" class="btn btn-primary" [disabled]="saving">
+            @if (saving) { Sauvegarde... }
+            @else { {{ isEdit ? 'Enregistrer' : 'Créer la tâche' }} }
+          </button>
+        </div>
+
+      </form>
+    }
+
+  </div>
+</div>

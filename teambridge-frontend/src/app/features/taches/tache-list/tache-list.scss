@@ -1,0 +1,43 @@
+@use '../../../../styles/variables' as *;
+
+.alert-retard {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: rgba($warning, 0.15);
+  border: 1px solid rgba($warning, 0.35);
+  border-radius: 16px;
+  font-size: 0.875rem;
+  color: #7C510E;
+  margin-bottom: 1.25rem;
+
+  .material-icons { color: #C98B2B; font-size: 18px; }
+
+  .dismiss-btn {
+    margin-left: auto;
+    color: #7C510E;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    &:hover { color: #613808; }
+  }
+}
+
+.row-retard {
+  background: rgba($warning, 0.08) !important;
+  td:first-child { border-left: 3px solid $warning; }
+}
+
+.retard-indicator { margin-right: 0.35rem; }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  color: $gray-400;
+  .material-icons { font-size: 48px; margin-bottom: 0.75rem; }
+  p { font-size: 0.9375rem; }
+}

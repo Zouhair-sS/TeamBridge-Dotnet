@@ -1,0 +1,130 @@
+<div class="back-nav mb-4">
+  <a routerLink="/users" class="btn btn-ghost btn-sm">← Retour aux utilisateurs</a>
+</div>
+
+@if (loading) {
+  <div class="loading-centered"><div class="spinner"></div></div>
+} @else if (user) {
+  <div class="detail-layout">
+    <div class="user-card card">
+      <div class="user-card-header">
+        <div class="user-avatar-xl">{{ initials }}</div>
+        <h2>{{ user.prenom }} {{ user.nom }}</h2>
+        @if (user.poste) { <p class="user-poste">{{ user.poste }}</p> }
+        <span class="badge" [style.background]="getRoleColor(user.role) + '20'" [style.color]="getRoleColor(user.role)">
+          {{ user.role }}
+        </span>
+      </div>
+      <div class="user-card-body">
+        <div class="info-item">
+          <span class="info-label">Email</span>
+          <a [href]="'mailto:' + user.email" class="info-value link">{{ user.email }}</a>
+        </div>
+        @if (user.telephone) {
+          <div class="info-item">
+            <span class="info-label">Téléphone</span>
+            <span class="info-value">{{ user.telephone }}</span>
+          </div>
+        }
+        @if (user.adresse) {
+          <div class="info-item">
+            <span class="info-label">Adresse</span>
+            <span class="info-value">{{ user.adresse }}</span>
+          </div>
+        }
+        <div class="info-item">
+          <span class="info-label">Membre depuis</span>
+          <span class="info-value">{{ user.dateInscription | date:'dd MMMM yyyy' }}</span>
+        </div>
+        @if (user.derniereConnexion) {
+          <div class="info-item">
+            <span class="info-label">Dernière connexion</span>
+            <span class="info-value">{{ user.derniereConnexion | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        }
+        @if (user.bio) {
+          <div class="bio-section">
+            <span class="info-label">Bio</span>
+            <p class="bio-text">{{ user.bio }}</p>
+          </div>
+        }
+      </div>
+      <div class="user-card-footer">
+        <a [routerLink]="['/users', user.id, 'edit']" class="btn btn-outline btn-full">Modifier le profil</a>
+      </div>
+    </div>
+    <div class="detail-main">
+      <div class="tabs">
+        <button [class.active]="activeTab === 'projets'" (click)="activeTab = 'projets'">
+          Projets ({{ projets.length }})
+        </button>
+        <button [class.active]="activeTab === 'equipes'" (click)="activeTab = 'equipes'">
+          Équipes ({{ equipes.length }})
+        </button>
+        <button [class.active]="activeTab === 'competences'" (click)="activeTab = 'competences'">
+          Compétences ({{ competences.length }})
+        </button>
+      </div>
+
+      <div class="tab-content">
+        @if (activeTab === 'projets') {
+          @if (projets.length === 0) {
+            <div class="empty-tab"><span class="material-icons">folder_off</span><p>Aucun projet</p></div>
+          } @else {
+            <div class="items-list">
+              @for (p of projets; track p.id) {
+                <div class="item-row">
+                  <div class="item-icon blue">
+                    <span class="material-icons">folder</span>
+                  </div>
+                  <div>
+                    <div class="fw-medium">{{ p.nom }}</div>
+                  </div>
+                  <span [class]="'badge ' + getStatutClass(p.statut)" style="margin-left: auto">{{ p.statut }}</span>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        @if (activeTab === 'equipes') {
+          @if (equipes.length === 0) {
+            <div class="empty-tab"><span class="material-icons">group_off</span><p>Aucune équipe</p></div>
+          } @else {
+            <div class="items-list">
+              @for (e of equipes; track e.id) {
+                <div class="item-row">
+                  <div class="item-icon green">
+                    <span class="material-icons">group</span>
+                  </div>
+                  <div>
+                    <div class="fw-medium">{{ e.nom }}</div>
+                    @if (e.departement) { <div class="text-muted">{{ e.departement }}</div> }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        @if (activeTab === 'competences') {
+          @if (competences.length === 0) {
+            <div class="empty-tab"><span class="material-icons">psychology_alt</span><p>Aucune compétence</p></div>
+          } @else {
+            <div class="competences-list">
+              @for (c of competences; track c.id) {
+                <div class="competence-tag">
+                  <strong>{{ c.competenceNom }}</strong>
+                  <span class="niveau">{{ c.niveauLibelle }}</span>
+                  @if (c.competenceCategorie) {
+                    <span class="cat text-muted">{{ c.competenceCategorie }}</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,275 @@
+<div class="dashboard">
+  <header class="dashboard-hero">
+    <div class="hero-copy">
+      <h1 class="hero-title">{{ greeting }}, {{ currentUser?.prenom }} <span class="wave">👋</span></h1>
+      <p class="hero-subtitle">Vue d'ensemble de vos projets, tâches et événements sur TeamBridge</p>
+    </div>
+
+    @if (!loading) {
+      <div class="hero-kpis">
+        <a routerLink="/projets" class="mini-kpi">
+          <div class="mini-kpi-top">
+            <span class="mini-kpi-value" [appCountUp]="stats.nbProjets ?? 0"></span>
+            <span class="material-icons mini-kpi-arrow">north_east</span>
+          </div>
+          <span class="mini-kpi-label">
+            @if (isAdmin) { Projets · {{ stats.nbProjetsEnCours ?? 0 }} en cours }
+            @else { Mes projets }
+          </span>
+        </a>
+
+        <a routerLink="/taches" class="mini-kpi">
+          <div class="mini-kpi-top">
+            <span class="mini-kpi-value" [appCountUp]="stats.nbTaches ?? 0"></span>
+            <span class="material-icons mini-kpi-arrow">north_east</span>
+          </div>
+          <span class="mini-kpi-label">
+            @if (!isMembre && (stats.nbTachesEnRetard ?? 0) > 0) { Tâches · {{ stats.nbTachesEnRetard }} en retard }
+            @else if (isMembre) { Mes tâches }
+            @else { Tâches suivies }
+          </span>
+        </a>
+
+        @if (isAdmin) {
+          <a routerLink="/users" class="mini-kpi">
+            <div class="mini-kpi-top">
+              <span class="mini-kpi-value" [appCountUp]="stats.nbUtilisateurs ?? 0"></span>
+              <span class="material-icons mini-kpi-arrow">north_east</span>
+            </div>
+            <span class="mini-kpi-label">Utilisateurs</span>
+          </a>
+        }
+
+        <a routerLink="/evenements" class="mini-kpi">
+          <div class="mini-kpi-top">
+            <span class="mini-kpi-value" [appCountUp]="stats.nbEvenementsAVenir ?? 0"></span>
+            <span class="material-icons mini-kpi-arrow">north_east</span>
+          </div>
+          <span class="mini-kpi-label">Événements à venir</span>
+        </a>
+      </div>
+    }
+  </header>
+
+  @if (loading) {
+    <div class="loading-centered"><div class="spinner"></div></div>
+  } @else {
+    <div class="bento-grid">
+      <div class="bento-row-main">
+        <section class="bento-card" (click)="navigateTo('/taches')" role="button" tabindex="0"
+                 (keydown.enter)="navigateTo('/taches')">
+          <div class="card-top">
+            <div>
+              <h2 class="card-title">Répartition des Tâches</h2>
+              <p class="card-sub">{{ stats.nbTaches ?? 0 }} tâche(s) · {{ stats.nbProjetsEnCours ?? 0 }} projet(s) actif(s)</p>
+            </div>
+            <div class="card-top-actions">
+              <a routerLink="/taches" class="pill-btn" (click)="$event.stopPropagation()">Tableau Kanban</a>
+              <a routerLink="/taches" class="circle-arrow" (click)="$event.stopPropagation()" aria-label="Voir les tâches">
+                <span class="material-icons">north_east</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="allocation-body">
+            <div class="allocation-blocks">
+              @for (block of taskStageBlocks; track block.key) {
+                <a
+                  class="alloc-block"
+                  [class]="'alloc-block alloc--' + block.variant"
+                  [style.flex-grow]="block.flexGrow"
+                  routerLink="/taches"
+                  (click)="$event.stopPropagation()"
+                  [title]="block.label + ' : ' + block.count + ' tâche(s)'"
+                >
+                  <span class="alloc-pct">{{ block.percentage }}%</span>
+                  <div class="alloc-foot">
+                    <span class="alloc-label">{{ block.label }}</span>
+                    <span class="alloc-count">{{ block.count }}</span>
+                  </div>
+                </a>
+              }
+            </div>
+
+            <div class="allocation-metrics">
+              <div class="metric-block">
+                <span class="metric-value">{{ taskCompletionRate }}%</span>
+                <span class="metric-label">Taux d'achèvement · {{ stats.nbTachesTerminees ?? 0 }}/{{ stats.nbTaches ?? 0 }} terminées</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="bento-card" (click)="navigateTo('/projets')" role="button" tabindex="0"
+                 (keydown.enter)="navigateTo('/projets')">
+          <div class="card-top">
+            <div>
+              <h2 class="card-title">Avancement des Projets</h2>
+              <p class="card-sub">{{ stats.nbProjetsEnCours ?? 0 }} en cours · {{ stats.nbProjetsTermines ?? 0 }} terminé(s)</p>
+            </div>
+            <a routerLink="/projets" class="circle-arrow" (click)="$event.stopPropagation()" aria-label="Voir les projets">
+              <span class="material-icons">north_east</span>
+            </a>
+          </div>
+
+          @if (projectPillars.length === 0) {
+            <div class="card-empty">Aucun projet disponible pour le moment.</div>
+          } @else {
+            <div class="goals-pillars">
+              @for (proj of projectPillars; track proj.id) {
+                <a
+                  class="goal-pillar"
+                  [routerLink]="isResponsable ? ['/projets', proj.id, 'edit'] : ['/projets']"
+                  (click)="$event.stopPropagation()"
+                  [title]="proj.nom + ' (' + proj.detail + ')'"
+                >
+                  <span class="goal-name">{{ proj.nom }}</span>
+                  <div class="goal-track">
+                    <div
+                      class="goal-fill"
+                      [class]="'goal-fill fill--' + proj.variant"
+                      [style.height.%]="proj.percentage > 0 ? proj.percentage : 10"
+                    ></div>
+                    <div class="goal-meta">
+                      <span class="goal-pct">{{ proj.percentage }}%</span>
+                      <span class="goal-detail">{{ proj.detail }}</span>
+                    </div>
+                  </div>
+                </a>
+              }
+            </div>
+          }
+        </section>
+
+      </div>
+      <div class="bento-row-bottom">
+        <section class="bento-card" (click)="navigateTo('/evenements')" role="button" tabindex="0"
+                 (keydown.enter)="navigateTo('/evenements')">
+          <div class="card-top">
+            <div>
+              <h2 class="card-title">Prochains Événements</h2>
+              <p class="card-sub">{{ stats.nbEvenementsAVenir ?? upcomingEvents.length }} événement(s) planifié(s)</p>
+            </div>
+            <a routerLink="/evenements" class="circle-arrow" (click)="$event.stopPropagation()" aria-label="Voir les événements">
+              <span class="material-icons">north_east</span>
+            </a>
+          </div>
+
+          @if (upcomingEvents.length === 0) {
+            <div class="card-empty">Aucun événement à venir.</div>
+          } @else {
+            <div class="events-bento-grid">
+              @for (ev of upcomingEvents; track ev.id) {
+                <a
+                  routerLink="/evenements"
+                  class="event-tile"
+                  [class]="'event-tile shade--' + ev.shade"
+                  (click)="$event.stopPropagation()"
+                >
+                  <span class="event-date">{{ ev.dateLabel }}</span>
+                  <span class="event-name">{{ ev.nom }}</span>
+                  <span class="event-meta">{{ ev.meta }}</span>
+                </a>
+              }
+            </div>
+          }
+        </section>
+        <section class="bento-card" (click)="navigateTo('/taches')" role="button" tabindex="0"
+                 (keydown.enter)="navigateTo('/taches')">
+          <div class="card-top">
+            <div>
+              <h2 class="card-title">Tâches à Suivre</h2>
+              <p class="card-sub">
+                {{ stats.nbTachesEnRetard ?? 0 }} en retard · {{ totalPrioriteHaute }} haute priorité
+              </p>
+            </div>
+            <div class="card-top-actions">
+              @if (!isMembre && (stats.nbTachesEnRetard ?? 0) > 0) {
+                <a routerLink="/taches/list" [queryParams]="{ retard: 'true' }" class="pill-btn pill--warn"
+                   (click)="$event.stopPropagation()">
+                  {{ stats.nbTachesEnRetard }} en retard
+                </a>
+              }
+              <a routerLink="/taches/list" class="pill-btn" (click)="$event.stopPropagation()">Vue liste</a>
+            </div>
+          </div>
+
+          @if (priorityTasks.length === 0) {
+            <div class="card-empty">Toutes les tâches actives sont terminées.</div>
+          } @else {
+            <div class="activity-columns">
+              @for (task of priorityTasks; track task.id) {
+                <a
+                  class="activity-col"
+                  [class.is-warning]="task.isLate"
+                  [routerLink]="isResponsable ? ['/taches', task.id, 'edit'] : ['/taches']"
+                  (click)="$event.stopPropagation()"
+                >
+                  <div class="task-col-top">
+                    <span class="activity-chip">
+                      <img [src]="task.isLate ? '/icons/clock.png' : '/icons/status-pending.png'"
+                           [alt]="task.statusLabel" class="ui-icon ui-icon--sm"/>
+                    </span>
+                    <span class="task-col-status" [class.late]="task.isLate">{{ task.statusLabel }}</span>
+                  </div>
+
+                  <div class="task-col-mid">
+                    <span class="task-col-title">{{ task.titre }}</span>
+                    <span class="task-col-project">{{ task.projetNom }}</span>
+                  </div>
+
+                  <div class="task-col-foot">
+                    <span class="task-col-assignee">{{ task.assignee }}</span>
+                    <span class="task-col-due" [class.late]="task.isLate">{{ task.dueLabel }}</span>
+                  </div>
+                </a>
+              }
+            </div>
+          }
+        </section>
+
+      </div>
+
+    </div>
+    @if (!isMembre) {
+      <section class="quick-actions">
+        <h2>Actions rapides</h2>
+        <div class="actions-grid">
+          @if (isResponsable) {
+            <a routerLink="/projets/new" class="action-card">
+              <span class="action-icon-wrap"><span class="material-icons">add_circle</span></span>
+              <span class="action-label">Nouveau projet</span>
+              <span class="material-icons action-go">north_east</span>
+            </a>
+          }
+          @if (isResponsable) {
+            <a routerLink="/taches/new" class="action-card">
+              <span class="action-icon-wrap"><span class="material-icons">playlist_add</span></span>
+              <span class="action-label">Nouvelle tâche</span>
+              <span class="material-icons action-go">north_east</span>
+            </a>
+          }
+          <a routerLink="/equipes" class="action-card">
+            <span class="action-icon-wrap"><span class="material-icons">group</span></span>
+            <span class="action-label">Voir les équipes</span>
+            <span class="material-icons action-go">north_east</span>
+          </a>
+          @if (isResponsable) {
+            <a routerLink="/evenements/new" class="action-card">
+              <span class="action-icon-wrap"><span class="material-icons">event_available</span></span>
+              <span class="action-label">Planifier un événement</span>
+              <span class="material-icons action-go">north_east</span>
+            </a>
+          }
+          @if (isAdmin) {
+            <a routerLink="/users" class="action-card">
+              <span class="action-icon-wrap"><span class="material-icons">manage_accounts</span></span>
+              <span class="action-label">Gérer les utilisateurs</span>
+              <span class="material-icons action-go">north_east</span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+  }
+</div>

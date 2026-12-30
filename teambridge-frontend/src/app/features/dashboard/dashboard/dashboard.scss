@@ -1,0 +1,86 @@
+@use '../../../../styles/variables' as *;
+
+$ease: cubic-bezier(0.23, 1, 0.32, 1);
+$olive: #4A5F8F;
+$sage: #B6C2D9;
+$forest: #0D1C42;
+$lime: #FCF1D0;
+$mist: #E2E7F2;
+$track: #E6E9F0;
+
+.dashboard { display: flex; flex-direction: column; gap: 1.35rem; max-width: 1440px; }
+.dashboard-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; }
+.hero-copy, .bento-grid, .metric-block, .task-col-mid, .goal-meta { display: flex; flex-direction: column; }
+.hero-copy { gap: 0.35rem; }
+.bento-grid, .allocation-metrics { gap: 1.25rem; }
+.metric-block, .task-col-mid { gap: 0.25rem; }
+.goal-meta { position: relative; z-index: 2; gap: 0.1rem; }
+
+.hero-title { font-size: clamp(1.75rem, 2.5vw, 2.35rem); font-weight: 500; letter-spacing: -0.03em; color: $gray-900; line-height: 1.12; margin: 0; }
+.hero-subtitle, .card-sub, .mini-kpi-label, .metric-label { font-size: 0.76rem; color: $gray-500; margin: 0; }
+.hero-subtitle { font-size: 0.875rem; }
+.card-sub { margin-top: 0.2rem; }
+.hero-kpis { display: flex; align-items: stretch; gap: 0.75rem; flex-wrap: wrap; }
+
+.mini-kpi, .bento-card, .action-card { background: $surface; border: 1px solid rgba($gray-900, 0.055); cursor: pointer; box-shadow: 0 2px 6px rgba(1, 7, 54, 0.03); transition: transform 200ms $ease, background-color 200ms ease; &:active { transform: scale(0.985); } }
+
+.mini-kpi { border-radius: 18px; padding: 0.9rem 1.15rem; min-width: 142px; display: flex; flex-direction: column; justify-content: space-between; gap: 0.3rem; }
+.mini-kpi-top, .card-top, .task-col-top, .task-col-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.mini-kpi-top, .card-top { align-items: flex-start; }
+.mini-kpi-value, .metric-value, .alloc-pct, .goal-pct { font-weight: 500; font-variant-numeric: tabular-nums; color: $gray-900; line-height: 1.1; }
+.mini-kpi-value { font-size: 1.45rem; letter-spacing: -0.025em; }
+.mini-kpi-arrow, .action-go { font-size: 15px; color: $gray-400; transition: transform 180ms $ease, color 180ms ease; }
+.bento-row-main, .bento-row-bottom { display: grid; grid-template-columns: 1.62fr 1fr; gap: 1.25rem; @media (max-width: 1080px) { grid-template-columns: 1fr; } }
+.bento-row-bottom { grid-template-columns: 1fr 1.62fr; }
+.bento-card { border-radius: 24px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.2rem; }
+.card-title, .quick-actions h2 { font-size: 1rem; font-weight: 600; letter-spacing: -0.015em; color: $gray-900; }
+.card-top-actions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+.card-empty { flex: 1; display: grid; place-items: center; min-height: 150px; font-size: 0.85rem; color: $gray-400; }
+.pill-btn { display: inline-flex; align-items: center; padding: 0.42rem 0.9rem; border-radius: $radius-full; background: $track; color: $gray-800; font-size: 0.75rem; font-weight: 500; transition: background-color 160ms ease; &:hover { background: $gray-300; } &.pill--warn { background: rgba($warning, 0.18); color: #7C510E; } }
+.circle-arrow, .activity-chip, .action-icon-wrap { width: 34px; height: 34px; border-radius: $radius-full; background: $track; color: $gray-800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background-color 160ms ease, color 160ms ease, transform 180ms $ease; .material-icons { font-size: 17px; } }
+.circle-arrow:hover { background: $gray-300; }
+.allocation-body { display: grid; grid-template-columns: 1.7fr 1fr; gap: 1.5rem; flex: 1; @media (max-width: 720px) { grid-template-columns: 1fr; } }
+.allocation-blocks { display: flex; gap: 0.55rem; min-height: 196px; }
+.alloc-block, .goal-pillar, .event-tile { display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: transform 180ms $ease; &:active { transform: scale(0.98); } }
+.alloc-block { flex: 1 1 0; min-width: 70px; border-radius: 16px; padding: 0.9rem 0.85rem; &.alloc--olive { background: $olive; color: $white; } &.alloc--sage { background: $sage; color: $gray-900; } &.alloc--forest { background: $forest; color: $white; } &.alloc--lime { background: $lime; color: $gray-900; } }
+.alloc-pct { font-size: 1.05rem; letter-spacing: -0.02em; color: inherit; }
+.alloc-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 0.35rem; }
+.alloc-label { font-size: 0.78rem; font-weight: 500; opacity: 0.92; }
+.alloc-count { font-size: 0.72rem; font-variant-numeric: tabular-nums; opacity: 0.75; }
+.allocation-metrics { display: flex; flex-direction: column; justify-content: space-between; padding: 0.35rem 0; }
+.metric-value { font-size: clamp(1.5rem, 2.1vw, 1.95rem); letter-spacing: -0.03em; }
+.metric-label { line-height: 1.35; }
+.goals-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; flex: 1; min-height: 196px; }
+.goal-pillar { position: relative; border-radius: 16px; background: $track; overflow: hidden; padding: 0.75rem 0.75rem 0.8rem; }
+.goal-name, .event-name, .task-col-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.goal-name { position: relative; z-index: 2; font-size: 0.75rem; font-weight: 500; color: $gray-800; line-height: 1.25; }
+.goal-track { display: flex; align-items: flex-end; flex: 1; }
+.goal-fill { position: absolute; inset: auto 0 0; border-radius: 14px; z-index: 1; transition: height 0.65s $ease; &.fill--sage { background: $sage; } &.fill--lime { background: $lime; } &.fill--mist { background: $mist; } }
+.goal-pct { font-size: 1.15rem; letter-spacing: -0.02em; }
+.goal-detail { font-size: 0.68rem; color: $gray-600; }
+.events-bento-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; flex: 1; }
+.event-tile { border-radius: 16px; padding: 0.85rem; min-height: 92px; gap: 0.25rem; &.shade--forest { background: $forest; color: $white; } &.shade--lime { background: $lime; color: $gray-900; } &.shade--sage { background: $sage; color: $gray-900; } &.shade--mist { background: $track; color: $gray-800; } }
+.event-date, .event-meta { font-size: 0.68rem; opacity: 0.8; }
+.event-date { font-weight: 600; }
+.event-name { font-size: 0.82rem; font-weight: 600; line-height: 1.25; }
+.event-meta, .task-col-project, .task-col-assignee { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-columns { display: grid; grid-template-columns: repeat(4, 1fr); flex: 1; @media (max-width: 780px) { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; } }
+.activity-col { display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem; padding: 0.45rem 1rem; min-height: 184px; cursor: pointer; border-radius: 14px; transition: background-color 160ms ease; &:not(:last-child) { border-right: 1px solid rgba($gray-900, 0.08); } &:first-child { padding-left: 0.4rem; } @media (max-width: 780px) { min-height: 140px; border-right: none; background: $gray-50; padding: 0.9rem; } &.is-warning .activity-chip { background: rgba($warning, 0.18); color: #7C510E; } }
+.task-col-status { font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: $radius-full; background: $track; color: $gray-700; &.late { background: rgba($danger, 0.12); color: #9E2F36; } }
+.task-col-title { font-size: 0.86rem; font-weight: 600; color: $gray-900; line-height: 1.3; }
+.task-col-project { font-size: 0.72rem; color: $gray-500; }
+.task-col-foot { font-size: 0.7rem; color: $gray-500; }
+.task-col-due { font-weight: 500; flex-shrink: 0; &.late { color: #9E2F36; font-weight: 600; } }
+.quick-actions { margin-top: 0.35rem; h2 { margin-bottom: 0.85rem; } }
+.actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.85rem; }
+.action-card { border-radius: 18px; padding: 0.95rem 1.1rem; display: flex; align-items: center; gap: 0.75rem; color: $gray-800; font-size: 0.85rem; font-weight: 500; }
+.action-icon-wrap { color: $primary; }
+.action-label { flex: 1; text-align: left; }
+@media (hover: hover) and (pointer: fine) {
+  .mini-kpi:hover, .action-card:hover { transform: translateY(-2px); background: $white; box-shadow: 0 10px 24px -10px rgba(1, 7, 54, 0.14); }
+  .mini-kpi:hover .mini-kpi-arrow, .action-card:hover .action-go { transform: translate(2px, -2px); color: $primary; }
+  .action-card:hover .action-icon-wrap { background: $primary; color: $white; }
+  .bento-card:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -14px rgba(1, 7, 54, 0.14); .circle-arrow { transform: translate(1px, -1px); background: $primary; color: $white; } }
+  .alloc-block:hover, .event-tile:hover, .goal-pillar:hover { transform: translateY(-2px); }
+  .activity-col:hover { background: rgba($gray-900, 0.03); .activity-chip { background: #E2E7F2; transform: scale(1.06); } }
+}

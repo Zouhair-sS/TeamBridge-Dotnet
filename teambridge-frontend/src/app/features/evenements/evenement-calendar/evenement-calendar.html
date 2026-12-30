@@ -1,0 +1,31 @@
+<div class="calendar-wrapper">
+  <div class="calendar-nav">
+    <button class="btn btn-ghost btn-sm" (click)="prevMonth()">‹</button>
+    <h3>{{ monthLabel }}</h3>
+    <button class="btn btn-ghost btn-sm" (click)="nextMonth()">›</button>
+    <button class="btn btn-outline btn-sm" (click)="goToday()" style="margin-left: 1rem">Aujourd'hui</button>
+  </div>
+
+  <div class="calendar-grid">
+    @for (day of DAYS; track day) {
+      <div class="cal-header">{{ day }}</div>
+    }
+    @for (week of weeks; track $index) {
+      @for (d of week; track d.date.toISOString()) {
+        <div class="cal-cell" [class.today]="d.isToday" [class.other-month]="!d.isCurrentMonth">
+          <span class="day-number">{{ d.date.getDate() }}</span>
+          <div class="day-events">
+            @for (ev of d.events.slice(0,2); track ev.id) {
+              <div class="cal-event" [style.background]="getEventColor(ev.type)" title="{{ ev.nom }}">
+                {{ ev.nom | slice:0:18 }}{{ ev.nom.length > 18 ? '...' : '' }}
+              </div>
+            }
+            @if (d.events.length > 2) {
+              <div class="more-events">+{{ d.events.length - 2 }} de plus</div>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>

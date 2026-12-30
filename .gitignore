@@ -1,0 +1,33 @@
+# Dependencies & build output
+**/node_modules/
+**/dist/
+**/.angular/
+**/bin/
+**/obj/
+**/out-tsc/
+**/bazel-out/
+**/tmp/
+
+# IDE & editor files
+.idea/
+.vs/
+*.user
+*.suo
+*.sln.docstates
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+
+# Runtime uploads & local source assets
+**/uploads/
+IMAGES/
+
+# Logs, caches & OS files
+*.log
+.sass-cache/
+/coverage/
+.DS_Store
+Thumbs.db

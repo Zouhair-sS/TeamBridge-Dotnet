@@ -1,0 +1,130 @@
+@use '../../../../../styles/variables' as *;
+
+.navbar {
+  height: $navbar-height;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-2 $spacing-8 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.page-breadcrumb {
+  span {
+    font-size: $font-size-xs;
+    font-weight: 500;
+    color: $gray-500;
+    letter-spacing: 0.02em;
+  }
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: $radius-full;
+  background: $gray-200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $gray-700;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease-out;
+  cursor: pointer;
+
+  &:hover {
+    background: $gray-300;
+    color: $gray-900;
+  }
+  &:active { transform: scale(0.94); }
+}
+
+.user-dropdown { position: relative; }
+
+.user-trigger {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: 4px 12px 4px 4px;
+  border-radius: $radius-full;
+  background: $surface;
+  border: 1px solid rgba($gray-900, 0.06);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+  color: $gray-800;
+  font-size: $font-size-sm;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: $white;
+    border-color: rgba($gray-900, 0.12);
+  }
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: $radius-full;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  width: 32px;
+  height: 32px;
+  border-radius: $radius-full;
+  background: $primary;
+  color: $white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: $font-size-xs;
+  font-weight: 600;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: $surface;
+  border: 1px solid rgba($gray-900, 0.08);
+  border-radius: 16px;
+  box-shadow: $shadow-lg;
+  min-width: 185px;
+  overflow: hidden;
+  transform-origin: top right;
+  animation: fadeIn 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+  z-index: 200;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-4;
+  font-size: $font-size-sm;
+  color: $gray-700;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  width: 100%;
+  cursor: pointer;
+
+  &:hover { background: $gray-100; color: $primary; }
+  &.danger { color: $danger; &:hover { background: rgba($danger, 0.07); } }
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: $gray-200;
+  margin: $spacing-1 0;
+}

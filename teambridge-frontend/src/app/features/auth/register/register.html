@@ -1,0 +1,186 @@
+<div class="auth-page">
+  <section class="hero-panel">
+    <div class="hero-wash hero-wash--sage" aria-hidden="true"></div>
+    <div class="hero-wash hero-wash--lime" aria-hidden="true"></div>
+
+    <header class="hero-header">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="34" width="40" height="5" rx="2.5" fill="white" opacity="0.35"/>
+            <rect x="8" y="16" width="7" height="18" rx="2" fill="white" opacity="0.95"/>
+            <rect x="33" y="16" width="7" height="18" rx="2" fill="white" opacity="0.95"/>
+            <path d="M11.5 16 Q24 4 36.5 16" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <line x1="19" y1="11.5" x2="19" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <line x1="24" y1="8.5" x2="24" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <line x1="29" y1="11.5" x2="29" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <rect x="8" y="27" width="32" height="4" rx="2" fill="white" opacity="0.75"/>
+          </svg>
+        </div>
+        <span class="brand-name">TeamBridge</span>
+      </div>
+    </header>
+
+    <app-auth-hero-anim />
+
+    <footer class="hero-copy">
+      <h1 class="hero-title">
+        Rejoignez votre équipe <span class="hero-accent">dès aujourd'hui.</span>
+      </h1>
+      <div class="step-chips">
+        <span class="step-chip"><b>01</b> Profil</span>
+        <span class="step-chip"><b>02</b> Équipe</span>
+        <span class="step-chip"><b>03</b> Projets</span>
+      </div>
+    </footer>
+  </section>
+
+  <section class="form-panel">
+    <div class="form-card">
+      @if (!success) {
+        <div class="form-brand">
+          <div class="brand-mark brand-mark--sm">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="34" width="40" height="5" rx="2.5" fill="white" opacity="0.35"/>
+              <rect x="8" y="16" width="7" height="18" rx="2" fill="white" opacity="0.95"/>
+              <rect x="33" y="16" width="7" height="18" rx="2" fill="white" opacity="0.95"/>
+              <path d="M11.5 16 Q24 4 36.5 16" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <line x1="19" y1="11.5" x2="19" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+              <line x1="24" y1="8.5" x2="24" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+              <line x1="29" y1="11.5" x2="29" y2="27" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+              <rect x="8" y="27" width="32" height="4" rx="2" fill="white" opacity="0.75"/>
+            </svg>
+          </div>
+          <span class="brand-name brand-name--sm">TeamBridge</span>
+        </div>
+
+        <div class="form-heading">
+          <h2 class="form-title">Créer un compte</h2>
+          <p class="form-sub">Rejoignez votre espace collaboratif en quelques secondes</p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="auth-form">
+          <div class="fields-row">
+            <div class="field">
+              <label for="prenom">Prénom</label>
+              <input
+                id="prenom"
+                [class.is-err]="prenom?.invalid && prenom?.touched"
+                type="text"
+                formControlName="prenom"
+                placeholder="Votre prénom"
+              />
+              @if (prenom?.invalid && prenom?.touched) {
+                <span class="err-msg">Obligatoire (min. 2 car.)</span>
+              }
+            </div>
+            <div class="field">
+              <label for="nom">Nom</label>
+              <input
+                id="nom"
+                [class.is-err]="nom?.invalid && nom?.touched"
+                type="text"
+                formControlName="nom"
+                placeholder="Votre nom"
+              />
+              @if (nom?.invalid && nom?.touched) {
+                <span class="err-msg">Obligatoire (min. 2 car.)</span>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Adresse email</label>
+            <input
+              id="email"
+              [class.is-err]="email?.invalid && email?.touched"
+              type="email"
+              formControlName="email"
+              placeholder="nom@organisation.ma"
+              autocomplete="email"
+            />
+            @if (email?.invalid && email?.touched) {
+              <span class="err-msg">
+                @if (email?.errors?.['required']) { L'email est obligatoire }
+                @if (email?.errors?.['email']) { Format invalide }
+              </span>
+            }
+          </div>
+
+          <div class="fields-row">
+            <div class="field">
+              <label for="password">Mot de passe</label>
+              <input
+                id="password"
+                [class.is-err]="password?.invalid && password?.touched"
+                type="password"
+                formControlName="password"
+                placeholder="Min. 6 car."
+                autocomplete="new-password"
+              />
+              @if (password?.invalid && password?.touched) {
+                <span class="err-msg">Min. 6 caractères</span>
+              }
+            </div>
+            <div class="field">
+              <label for="confirm">Confirmer</label>
+              <input
+                id="confirm"
+                [class.is-err]="confirmPassword?.errors?.['mismatch'] && confirmPassword?.touched"
+                type="password"
+                formControlName="confirmPassword"
+                placeholder="Répéter"
+                autocomplete="new-password"
+              />
+              @if (confirmPassword?.errors?.['mismatch'] && confirmPassword?.touched) {
+                <span class="err-msg">Ne correspond pas</span>
+              }
+            </div>
+          </div>
+
+          <label class="cgu">
+            <input type="checkbox" formControlName="acceptCgu"/>
+            <span>J'accepte les <a href="#">conditions d'utilisation</a></span>
+          </label>
+          @if (form.get('acceptCgu')?.invalid && form.get('acceptCgu')?.touched) {
+            <span class="err-msg">Vous devez accepter les conditions</span>
+          }
+
+          @if (error) {
+            <div class="error-box">{{ error }}</div>
+          }
+
+          <button type="submit" class="btn-submit" [disabled]="loading">
+            @if (!loading) { Créer mon compte }
+            @else {
+              <span class="dots"><i></i><i></i><i></i></span>
+            }
+          </button>
+
+          <div class="divider"><span>ou</span></div>
+
+          <a routerLink="/auth/login" class="btn-alt">
+            Déjà un compte ? Se connecter
+          </a>
+        </form>
+
+        <p class="legal">
+          En créant un compte, vous acceptez nos <a href="#">Conditions d'utilisation</a>
+          et notre <a href="#">Politique de confidentialité</a>.
+        </p>
+      } @else {
+        <div class="success-state">
+          <div class="success-icon">
+            <svg viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="21" stroke="#0D1C42" stroke-width="2"/>
+              <path d="M14.5 24.5l6.5 6.5 13-13.5" stroke="#0D1C42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Compte créé avec succès</h3>
+          <p>Redirection vers la page de connexion…</p>
+          <a routerLink="/auth/login" class="btn-submit">Se connecter maintenant</a>
+        </div>
+      }
+    </div>
+  </section>
+</div>

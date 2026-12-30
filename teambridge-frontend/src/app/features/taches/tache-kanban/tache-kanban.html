@@ -1,0 +1,169 @@
+<div class="page-header">
+  <div>
+    <h1>Tâches</h1>
+    <div class="page-stats">
+      <span class="stat-pill">{{ totalCount }} total</span>
+      <span class="stat-pill success">{{ doneCount }} terminée(s)</span>
+      @if (lateCount > 0) {
+        <span class="stat-pill danger">{{ lateCount }} en retard</span>
+      }
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="view-toggle">
+      <button [class.active]="viewMode === 'kanban'" (click)="viewMode = 'kanban'" title="Kanban">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="5" height="18" rx="1"/>
+          <rect x="10" y="3" width="5" height="12" rx="1"/>
+          <rect x="17" y="3" width="5" height="15" rx="1"/>
+        </svg>
+      </button>
+      <button [class.active]="viewMode === 'list'" (click)="viewMode = 'list'" title="Liste">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
+          <line x1="8" y1="18" x2="21" y2="18"/>
+          <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/>
+          <line x1="3" y1="18" x2="3.01" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    @if (isResponsable) {
+    <a routerLink="/taches/new" class="btn btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Nouvelle tâche
+    </a>
+    }
+  </div>
+</div>
+
+@if (loading) {
+  <div class="loading-centered"><div class="spinner"></div></div>
+} @else if (viewMode === 'kanban') {
+
+  <div class="kanban-board">
+    @for (col of columns; track col.key) {
+      <div class="kanban-column">
+        <div class="column-header" [style.border-top-color]="col.color">
+          <span class="column-title">
+            <img [src]="getStatutIcon(col.key)" [alt]="col.label" class="ui-icon ui-icon--sm" style="margin-right:6px"/>
+            {{ col.label }}
+          </span>
+          <span class="column-count"
+                [style.background]="col.color + '20'"
+                [style.color]="col.color">{{ col.tasks.length }}</span>
+        </div>
+
+        <div class="column-body">
+          @for (tache of col.tasks; track tache.id) {
+            <div class="task-card hover-host" [class.retard]="tache.estEnRetard"
+                 animate.enter="anim-scale-in" animate.leave="anim-scale-out" [style.--i]="$index"
+                 appHoverIntent [popHeight]="380"
+                 (hoverOpen)="hoveredId = tache.id" (hoverClose)="onHoverClose(tache.id)">
+
+              <div class="task-header">
+                <span [class]="'badge ' + getPrioriteClass(tache.priorite)">
+                  {{ PRIORITE_LABELS[tache.priorite] }}
+                </span>
+                @if (tache.estEnRetard) {
+                  <span class="retard-badge">En retard</span>
+                }
+              </div>
+
+              <a class="task-title" [routerLink]="['/taches', tache.id]">{{ tache.titre }}</a>
+
+              @if (tache.description) {
+                <p class="task-desc">
+                  {{ tache.description.length > 80
+                     ? (tache.description | slice:0:80) + '...'
+                     : tache.description }}
+                </p>
+              }
+
+              <div class="task-footer">
+                @if (tache.assigneNom) {
+                  <div class="assignee">
+                    <div class="assignee-avatar">
+                      {{ tache.assignePrenom?.[0] }}{{ tache.assigneNom[0] }}
+                    </div>
+                    <span>{{ tache.assignePrenom }} {{ tache.assigneNom }}</span>
+                  </div>
+                }
+                @if (tache.dateEcheance) {
+                  <span class="due-date" [class.late]="tache.estEnRetard">
+                    <img src="/icons/date.png" alt="Échéance" class="ui-icon ui-icon--xs"/>
+                    {{ tache.dateEcheance | date:'dd/MM' }}
+                  </span>
+                }
+              </div>
+              <select class="status-select"
+                      [(ngModel)]="tache.statut"
+                      (ngModelChange)="onStatutChange(tache, $event)">
+                @for (s of columns; track s.key) {
+                  <option [value]="s.key">{{ s.label }}</option>
+                }
+              </select>
+              @if (hoveredId === tache.id) {
+                <div class="hover-pop pop-wide" animate.enter="anim-pop-in" animate.leave="anim-pop-out">
+                  <app-tache-details-pop [tache]="tache" />
+                </div>
+              }
+
+            </div>
+          }
+          @if (col.tasks.length === 0) {
+            <div class="empty-column">Aucune tâche</div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+} @else {
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Tâche</th><th>Projet</th><th>Assigné à</th>
+              <th>Priorité</th><th>Statut</th><th>Échéance</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of allTaches; track t.id) {
+              <tr [class.row-late]="t.estEnRetard" animate.enter="anim-fade-up" animate.leave="anim-collapse-out" [style.--i]="$index"
+                  class="hover-host" appHoverIntent [popHeight]="380"
+                  (hoverOpen)="hoveredId = t.id" (hoverClose)="onHoverClose(t.id)">
+                <td class="fw-medium pop-anchor">
+                  @if (hoveredId === t.id) {
+                    <div class="hover-pop pop-wide" animate.enter="anim-pop-in" animate.leave="anim-pop-out">
+                      <app-tache-details-pop [tache]="t" />
+                    </div>
+                  }
+                  <a class="task-link" [routerLink]="['/taches', t.id]">{{ t.titre }}</a></td>
+                <td>{{ t.projetNom || '—' }}</td>
+                <td>{{ t.assignePrenom ? t.assignePrenom + ' ' + t.assigneNom : '—' }}</td>
+                <td>
+                  <span [class]="'badge ' + getPrioriteClass(t.priorite)">
+                    {{ PRIORITE_LABELS[t.priorite] }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge badge-info">
+                    <img [src]="getStatutIcon(t.statut)" [alt]="STATUT_LABELS[t.statut]" class="ui-icon ui-icon--badge"/>
+                    {{ STATUT_LABELS[t.statut] }}
+                  </span>
+                </td>
+                <td [class.text-danger]="t.estEnRetard">
+                  {{ t.dateEcheance ? (t.dateEcheance | date:'dd/MM/yyyy') : '—' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}

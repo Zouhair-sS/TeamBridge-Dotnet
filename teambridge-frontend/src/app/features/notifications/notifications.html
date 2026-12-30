@@ -1,0 +1,61 @@
+<div class="page-header">
+  <div>
+    <h1>Notifications</h1>
+    <p>{{ unreadCount }} non lue(s)</p>
+  </div>
+  @if (unreadCount > 0) {
+    <button class="btn btn-outline" (click)="markAllAsRead()">Tout marquer comme lu</button>
+  }
+</div>
+
+@if (loading) {
+  <div class="loading-centered"><div class="spinner"></div></div>
+} @else if (notifications.length === 0) {
+  <div class="empty-notif">
+    <div class="empty-icon">🔔</div>
+    <h3>Aucune notification</h3>
+    <p>Vous êtes à jour !</p>
+  </div>
+} @else {
+  <div class="notif-list card">
+    @for (n of notifications; track n.id) {
+      <div class="notif-item hover-host" [class.unread]="!n.lu" (click)="markAsRead(n.id)"
+           animate.enter="anim-slide-in" animate.leave="anim-collapse-out" [style.--i]="$index"
+           appHoverIntent [popHeight]="260" [openDelay]="400"
+           (hoverOpen)="hoveredId = n.id" (hoverClose)="onHoverClose(n.id)">
+        <div class="notif-icon">{{ getTypeIcon(n.type) }}</div>
+        <div class="notif-body">
+          <div class="notif-title">{{ n.titre }}</div>
+          <div class="notif-message">{{ n.message }}</div>
+          <div class="notif-time text-muted">{{ n.dateCreation | date:'dd/MM/yyyy HH:mm' }}</div>
+        </div>
+        @if (!n.lu) { <div class="unread-dot"></div> }
+
+        @if (hoveredId === n.id) {
+          <div class="hover-pop pop-wide pop-notif" animate.enter="anim-pop-in" animate.leave="anim-pop-out"
+               (click)="$event.stopPropagation()">
+            <div class="pop-item" style="--i: 0">
+              <span class="pop-countdown" [class.past]="n.lu">
+                {{ getTypeIcon(n.type) }} {{ getTypeLabel(n.type) }}
+              </span>
+            </div>
+            <div class="pop-item" style="--i: 1">
+              <div class="pop-title">Message complet</div>
+              <p class="pop-text">{{ n.message }}</p>
+            </div>
+            <div class="pop-item pop-footer" style="--i: 2">
+              <span><img src="/icons/clock.png" alt="" class="ui-icon ui-icon--xs"/> {{ getRelativeTime(n.dateCreation) }}</span>
+              <span><img src="/icons/date.png" alt="" class="ui-icon ui-icon--xs"/> {{ n.dateCreation | date:'EEEE dd/MM/yyyy à HH:mm' }}</span>
+              <span>{{ n.lu ? 'Lue' : 'Non lue — cliquez pour la marquer comme lue' }}</span>
+            </div>
+            @if (n.lien) {
+              <a class="pop-action pop-item" style="--i: 3" [routerLink]="n.lien" (click)="markAsRead(n.id)">
+                Ouvrir <span>→</span>
+              </a>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

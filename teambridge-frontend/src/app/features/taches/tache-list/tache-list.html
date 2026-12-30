@@ -1,0 +1,128 @@
+<div class="page-header">
+  <div>
+    <h1>
+      @if (retardOnly) { Tâches en retard }
+      @else { Toutes les tâches }
+    </h1>
+    @if (retardOnly) {
+      <p class="text-muted" style="margin-top: 0.25rem; font-size: 0.875rem;">
+        Tâches dont la date d'échéance est dépassée et non encore terminées.
+      </p>
+    }
+  </div>
+  <div style="display:flex; gap: 0.75rem;">
+    @if (retardOnly) {
+      <a routerLink="/taches/list" class="btn btn-secondary btn-sm">
+        Voir toutes les tâches
+      </a>
+    }
+    <a routerLink="/taches" class="btn btn-primary btn-sm">Vue Kanban</a>
+  </div>
+</div>
+@if (retardOnly) {
+  <div class="alert-retard">
+    <span class="material-icons">warning_amber</span>
+    <span>Filtre actif : <strong>tâches en retard uniquement</strong> — {{ filtered.length }} tâche(s) concernée(s)</span>
+    <button class="dismiss-btn" (click)="clearRetard()">✕ Retirer le filtre</button>
+  </div>
+}
+
+<div class="card">
+  <div class="card-header">
+    <div class="filters-bar">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" [(ngModel)]="search"
+               placeholder="Rechercher une tâche..." class="search-input"/>
+      </div>
+      @if (!retardOnly) {
+        <select [(ngModel)]="filterStatut" class="form-control filter-select">
+          <option value="">Tous statuts</option>
+          <option value="A_FAIRE">À faire</option>
+          <option value="EN_COURS">En cours</option>
+          <option value="A_VALIDER">À valider</option>
+          <option value="TERMINEE">Terminée</option>
+        </select>
+      }
+    </div>
+    <span class="text-muted">{{ filtered.length }} tâche(s)</span>
+  </div>
+
+  <div class="table-container">
+    @if (loading) {
+      <div class="loading-centered"><div class="spinner"></div></div>
+    } @else if (filtered.length === 0) {
+      <div class="empty-state">
+        <span class="material-icons">
+          @if (retardOnly) { check_circle } @else { task_alt }
+        </span>
+        <p>
+          @if (retardOnly) { Aucune tâche en retard }
+          @else { Aucune tâche trouvée }
+        </p>
+      </div>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Projet</th>
+            <th>Assigné</th>
+            <th>Priorité</th>
+            <th>Statut</th>
+            <th>Échéance</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of filtered; track t.id) {
+            <tr [class.row-retard]="isRetard(t)" animate.enter="anim-fade-up" animate.leave="anim-collapse-out" [style.--i]="$index"
+                class="hover-host" appHoverIntent [popHeight]="380"
+                (hoverOpen)="hoveredId = t.id" (hoverClose)="onHoverClose(t.id)">
+              <td class="fw-medium pop-anchor">
+                @if (hoveredId === t.id) {
+                  <div class="hover-pop pop-wide" animate.enter="anim-pop-in" animate.leave="anim-pop-out">
+                    <app-tache-details-pop [tache]="t" />
+                  </div>
+                }
+                @if (isRetard(t)) {
+                  <span class="retard-indicator" title="En retard">
+                    <img src="/icons/clock.png" alt="En retard" class="ui-icon ui-icon--sm"/>
+                  </span>
+                }
+                {{ t.titre }}
+              </td>
+              <td>{{ t.projetNom || '—' }}</td>
+              <td>{{ t.assignePrenom ? t.assignePrenom + ' ' + t.assigneNom : '—' }}</td>
+              <td>
+                <span [class]="'badge ' + getPrioriteClass(t.priorite)">
+                  {{ PRIORITE_LABELS[t.priorite] }}
+                </span>
+              </td>
+              <td>
+                <span class="badge badge-info">
+                  <img [src]="getStatutIcon(t.statut)" [alt]="STATUT_LABELS[t.statut]" class="ui-icon ui-icon--badge"/>
+                  {{ STATUT_LABELS[t.statut] }}
+                </span>
+              </td>
+              <td [class.text-danger]="isRetard(t)" [class.fw-medium]="isRetard(t)">
+                {{ t.dateEcheance ? (t.dateEcheance | date:'dd/MM/yyyy') : '—' }}
+              </td>
+              <td>
+                <a [routerLink]="['/taches', t.id, 'edit']"
+                   class="icon-btn" title="Modifier">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

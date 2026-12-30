@@ -1,0 +1,430 @@
+@use '../../../../styles/variables' as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+:host { display: block; }
+
+.auth-page {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: $canvas;
+}
+
+.hero-panel {
+  position: relative;
+  flex: 1 1 56%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: $surface;
+  border-right: 1px solid rgba($gray-900, 0.06);
+  overflow: hidden;
+  padding: clamp(28px, 3.6vw, 44px) 0 clamp(30px, 3.8vw, 48px);
+
+  @media (max-width: 960px) { display: none; }
+}
+
+.hero-wash {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(48px);
+}
+
+.hero-wash--sage {
+  width: 420px;
+  height: 420px;
+  top: -150px;
+  left: -120px;
+  background: rgba(34, 57, 111, 0.11);
+}
+
+.hero-wash--lime {
+  width: 380px;
+  height: 380px;
+  bottom: -140px;
+  right: -110px;
+  background: rgba(252, 241, 208, 0.72);
+}
+
+.hero-header,
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  padding: 0 clamp(32px, 4.2vw, 56px);
+}
+
+.form-brand {
+  display: none;
+
+  @media (max-width: 960px) {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: $primary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px -2px rgba($primary, 0.28);
+
+  svg { width: 22px; height: 22px; }
+
+  &--sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    svg { width: 19px; height: 19px; }
+  }
+}
+
+.brand-name {
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: $gray-900;
+
+  &--sm { font-size: 1rem; }
+}
+
+.hero-copy {
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(1.7rem, 2.3vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.032em;
+  color: $gray-900;
+}
+
+.hero-accent { color: $primary; }
+
+.step-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.85rem;
+  border-radius: $radius-full;
+  background: $canvas;
+  border: 1px solid rgba($gray-900, 0.06);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: $gray-700;
+
+  b {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: $primary;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.form-panel {
+  flex: 0 0 clamp(420px, 44%, 560px);
+  background: $canvas;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 3.6vw, 44px) clamp(20px, 3vw, 40px);
+  overflow-y: auto;
+
+  @media (max-width: 960px) { flex: 1 1 100%; }
+}
+
+.form-card {
+  width: 100%;
+  max-width: 416px;
+  background: $white;
+  border: 1px solid rgba($gray-900, 0.06);
+  border-radius: 24px;
+  padding: clamp(26px, 3vw, 36px) clamp(24px, 3vw, 34px);
+  box-shadow:
+    0 20px 44px -22px rgba(1, 7, 54, 0.18),
+    0 2px 6px rgba(1, 7, 54, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  animation: card-in 0.55s $ease backwards;
+}
+
+.form-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.form-title {
+  margin: 0;
+  font-size: 1.48rem;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  color: $gray-900;
+  line-height: 1.2;
+}
+
+.form-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: $gray-500;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.88rem;
+}
+
+.fields-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+
+  @media (max-width: 420px) { grid-template-columns: 1fr; }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  min-width: 0;
+
+  label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: $gray-700;
+  }
+
+  input {
+    width: 100%;
+    height: 42px;
+    padding: 0 0.9rem;
+    border: 1px solid $gray-200;
+    border-radius: 14px;
+    background: $surface;
+    font-size: 0.86rem;
+    color: $gray-900;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+
+    &::placeholder { color: $gray-400; }
+
+    &:focus {
+      background: $white;
+      border-color: $primary;
+      box-shadow: 0 0 0 3px rgba($primary, 0.1);
+    }
+
+    &.is-err {
+      border-color: $danger;
+      &:focus { box-shadow: 0 0 0 3px rgba($danger, 0.12); }
+    }
+  }
+}
+
+.err-msg {
+  font-size: 0.72rem;
+  color: $danger;
+}
+
+.error-box {
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: rgba($danger, 0.08);
+  border: 1px solid rgba($danger, 0.2);
+  color: #9E2F36;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.cgu {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.79rem;
+  color: $gray-600;
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    width: 15px;
+    height: 15px;
+    accent-color: $primary;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  a {
+    color: $primary;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.btn-submit {
+  width: 100%;
+  height: 44px;
+  border-radius: $radius-full;
+  background: $primary;
+  color: $white;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 140ms $ease, box-shadow 160ms ease;
+  box-shadow: 0 6px 16px -8px rgba($primary, 0.45);
+
+  &:hover:not(:disabled) {
+    background: $primary-light;
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) { transform: scale(0.97); }
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+
+  i {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $white;
+    animation: dot-jump 0.55s ease-in-out infinite alternate;
+    &:nth-child(2) { animation-delay: 0.14s; }
+    &:nth-child(3) { animation-delay: 0.28s; }
+  }
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  font-size: 0.72rem;
+  color: $gray-400;
+
+  &::before, &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: $gray-200;
+  }
+
+  span { padding: 0 0.75rem; }
+}
+
+.btn-alt {
+  width: 100%;
+  height: 42px;
+  border-radius: $radius-full;
+  background: $gray-50;
+  border: 1px solid $gray-200;
+  color: $gray-800;
+  font-size: 0.85rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 140ms $ease;
+
+  &:hover { background: $gray-200; border-color: $gray-300; }
+  &:active { transform: scale(0.97); }
+}
+
+.legal {
+  margin: 0;
+  font-size: 0.72rem;
+  color: $gray-400;
+  text-align: center;
+  line-height: 1.55;
+
+  a {
+    color: $gray-600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    &:hover { color: $primary; }
+  }
+}
+
+.success-state {
+  text-align: center;
+  padding: 1.5rem 0 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+
+  .success-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: $accent-light;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    svg { width: 40px; height: 40px; }
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: $primary;
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+    font-size: 0.86rem;
+    color: $gray-500;
+  }
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes dot-jump {
+  from { transform: translateY(0); opacity: 0.5; }
+  to   { transform: translateY(-4px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-card { animation: none; }
+}

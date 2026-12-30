@@ -1,0 +1,17 @@
+@use '../../../../styles/variables' as *;
+
+.form-card { max-width: 760px; }
+.section-title {
+  font-size: $font-size-xs; font-weight: 600; color: $gray-500;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  border-bottom: 1px solid rgba($gray-900, 0.07); padding-bottom: $spacing-2;
+  margin: $spacing-6 0 $spacing-4;
+  &:first-of-type { margin-top: 0; }
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: $spacing-4; }
+.required { color: $danger; }
+textarea.form-control { resize: vertical; min-height: 80px; }
+.form-actions {
+  display: flex; justify-content: flex-end; gap: $spacing-3;
+  margin-top: $spacing-8; padding-top: $spacing-5; border-top: 1px solid rgba($gray-900, 0.07);
+}

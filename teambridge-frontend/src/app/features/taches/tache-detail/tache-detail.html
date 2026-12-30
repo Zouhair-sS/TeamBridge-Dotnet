@@ -1,0 +1,134 @@
+<div class="page">
+
+  <a routerLink="/taches" class="back-link">← Retour aux tâches</a>
+
+  @if (loading) {
+    <div class="loading-state">Chargement…</div>
+  } @else if (error && !tache) {
+    <div class="alert alert-danger">⚠️ {{ error }}</div>
+  } @else if (tache) {
+    <div class="card task-head">
+      <div class="task-head-top">
+        <h1>{{ tache.titre }}</h1>
+        <div class="badges">
+          <span class="badge" [class]="'badge ' + statutBadge(tache.statut)">{{ STATUT_LABELS[tache.statut] }}</span>
+          <span class="badge" [class]="'badge ' + prioriteBadge(tache.priorite)">Priorité {{ PRIORITE_LABELS[tache.priorite] }}</span>
+          @if (tache.estEnRetard) { <span class="badge badge-danger">⚠ En retard</span> }
+        </div>
+      </div>
+
+      @if (tache.description) {
+        <p class="task-desc">{{ tache.description }}</p>
+      }
+
+      <div class="meta-grid">
+        @if (tache.projetNom) {
+          <div class="meta"><span class="meta-label">Projet</span><span>📁 {{ tache.projetNom }}</span></div>
+        }
+        <div class="meta">
+          <span class="meta-label">Assignée à</span>
+          @if (tache.assigneNom) { <span>👤 {{ tache.assignePrenom }} {{ tache.assigneNom }}</span> }
+          @else { <span class="text-muted">Non assignée</span> }
+        </div>
+        @if (tache.dateEcheance) {
+          <div class="meta"><span class="meta-label">Échéance</span><span [class.text-danger]="tache.estEnRetard">📅 {{ tache.dateEcheance | date:'dd/MM/yyyy' }}</span></div>
+        }
+        @if (tache.dateCreation) {
+          <div class="meta"><span class="meta-label">Créée le</span><span>🕒 {{ tache.dateCreation | date:'dd/MM/yyyy' }}</span></div>
+        }
+      </div>
+      @if (isResponsable) {
+        <div class="head-actions">
+          <a [routerLink]="['/taches', tache.id, 'edit']" class="btn btn-secondary btn-sm">✏️ Modifier la tâche</a>
+        </div>
+      }
+    </div>
+    <div class="card comments-card">
+      <h2 class="comments-title">
+        Commentaires <span class="count-badge">{{ totalCommentaires }}</span>
+      </h2>
+
+      @if (error) {
+        <div class="alert alert-danger" animate.enter="anim-fade-down" animate.leave="anim-fade-out">⚠️ {{ error }}</div>
+      }
+
+      <div class="new-comment">
+        <div class="avatar me">{{ (user?.prenom)?.[0] }}{{ (user?.nom)?.[0] }}</div>
+        <div class="new-comment-body">
+          <textarea [(ngModel)]="nouveauCommentaire" rows="2"
+                    placeholder="Écrire un commentaire…"
+                    (keydown.control.enter)="ajouterCommentaire()"></textarea>
+          <div class="new-comment-actions">
+            <span class="hint">Ctrl + Entrée pour envoyer</span>
+            <button class="btn btn-primary btn-sm" [disabled]="!nouveauCommentaire.trim() || sending"
+                    (click)="ajouterCommentaire()">
+              {{ sending ? 'Envoi…' : 'Commenter' }}
+            </button>
+          </div>
+        </div>
+      </div>
+      @if (commentaires.length === 0) {
+        <div class="empty-comments">
+          <div class="empty-icon">💬</div>
+          <p>Aucun commentaire pour l'instant. Lancez la discussion !</p>
+        </div>
+      } @else {
+        <div class="comment-list">
+          @for (c of commentaires; track c.id) {
+            <div class="comment" animate.enter="anim-fade-up" animate.leave="anim-collapse-out" [style.--i]="$index">
+              <div class="avatar">{{ initiales(c) }}</div>
+              <div class="comment-body">
+                <div class="comment-head">
+                  <span class="author">{{ c.auteurPrenom }} {{ c.auteurNom }}</span>
+                  <span class="time">· {{ formatDate(c.dateCreation) }}</span>
+                </div>
+                <p class="comment-text">{{ c.contenu }}</p>
+                <div class="comment-actions">
+                  <button class="link-btn" (click)="ouvrirReponse(c)">↩ Répondre</button>
+                  @if (peutSupprimer(c)) {
+                    <button class="link-btn danger" (click)="supprimer(c)">🗑 Supprimer</button>
+                  }
+                </div>
+                @if (replyToId === c.id) {
+                  <div class="reply-form" animate.enter="anim-fade-down" animate.leave="anim-fade-out">
+                    <textarea [(ngModel)]="replyText" rows="2"
+                              placeholder="Votre réponse…"
+                              (keydown.control.enter)="envoyerReponse(c)"></textarea>
+                    <div class="reply-actions">
+                      <button class="btn btn-ghost btn-sm" (click)="ouvrirReponse(c)">Annuler</button>
+                      <button class="btn btn-primary btn-sm" [disabled]="!replyText.trim() || sending"
+                              (click)="envoyerReponse(c)">Répondre</button>
+                    </div>
+                  </div>
+                }
+
+                @if (c.reponses?.length) {
+                  <div class="replies">
+                    @for (r of c.reponses; track r.id) {
+                      <div class="comment reply" animate.enter="anim-fade-up" [style.--i]="$index">
+                        <div class="avatar sm">{{ initiales(r) }}</div>
+                        <div class="comment-body">
+                          <div class="comment-head">
+                            <span class="author">{{ r.auteurPrenom }} {{ r.auteurNom }}</span>
+                            <span class="time">· {{ formatDate(r.dateCreation) }}</span>
+                          </div>
+                          <p class="comment-text">{{ r.contenu }}</p>
+                          @if (peutSupprimer(r)) {
+                            <div class="comment-actions">
+                              <button class="link-btn danger" (click)="supprimer(r)">🗑 Supprimer</button>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+  }
+</div>

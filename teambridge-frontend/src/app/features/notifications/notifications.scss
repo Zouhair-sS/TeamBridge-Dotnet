@@ -1,0 +1,22 @@
+@use '../../../styles/variables' as *;
+.loading-centered { display: flex; justify-content: center; padding: $spacing-16; }
+.empty-notif {
+  text-align: center; padding: $spacing-16;
+  .empty-icon { font-size: 3rem; margin-bottom: $spacing-4; }
+  h3 { font-size: $font-size-xl; color: $gray-500; }
+  p { color: $gray-400; }
+}
+.notif-list { overflow: hidden; }
+.notif-item {
+  display: flex; align-items: flex-start; gap: $spacing-4; padding: $spacing-5 $spacing-6;
+  border-bottom: 1px solid rgba($gray-900, 0.06); cursor: pointer; transition: background-color 150ms ease;
+  &:last-child { border-bottom: none; }
+  &:hover { background: rgba($gray-900, 0.025); }
+  &.unread { background: rgba($primary, 0.045); }
+}
+.notif-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+.notif-body { flex: 1; min-width: 0; }
+.notif-title { font-size: $font-size-sm; font-weight: 600; color: $gray-900; margin-bottom: $spacing-1; }
+.notif-message { font-size: $font-size-sm; color: $gray-600; margin-bottom: $spacing-1; line-height: 1.4; }
+.notif-time { font-size: $font-size-xs; color: $gray-400; }
+.unread-dot { width: 10px; height: 10px; background: $primary; border-radius: $radius-full; flex-shrink: 0; margin-top: 4px; }
